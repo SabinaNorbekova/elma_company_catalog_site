@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { Type, Transform } from 'class-transformer';
 import {
   IsBoolean,
   IsInt,
@@ -6,64 +7,65 @@ import {
   IsObject,
   IsOptional,
   IsString,
-  IsUrl,
   Min,
 } from 'class-validator';
 
 export class CreateProductDto {
-  @ApiProperty({
-    description: 'The name of the product',
-    example: 'Universal salfetka delfin',
-  })
+  @ApiProperty({ example: 'Universal salfetka delfin' })
   @IsString()
   @IsNotEmpty()
   name: string;
 
   @ApiProperty({
-    description: 'The description of the product',
     example: 'Bu yerda mahsulot uchun qisqa tavsif yoziladi',
+    required: false,
   })
   @IsString()
   @IsOptional()
   description?: string;
 
-  @ApiProperty({
-    description: 'The price of the product',
-    example: 10000,
-  })
-  @IsNotEmpty()
+  @ApiProperty({ example: 10000 })
+  @Type(() => Number)
   @IsInt()
   @Min(0, { message: 'Price must be a positive number' })
   price: number;
 
-  @ApiProperty({
-    description: 'The category ID of the product',
-    example: 1,
-  })
+  @ApiProperty({ example: 1 })
+  @Type(() => Number)
   @IsInt()
   @IsNotEmpty()
   categoryId: number;
 
   @ApiProperty({
-    description: 'attributes of the product',
-    example: { color: 'red', size: 'M' },
+    example: '{"rang":"oq","olchami":"2M"}',
+    required: false,
+    description:
+      'JSON string sifatida yuboriladi (frontendda JSON.stringify bilan)',
+  })
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      try {
+        return JSON.parse(value);
+      } catch {
+        return value;
+      }
+    }
+    return value;
   })
   @IsObject()
   @IsOptional()
-  attributes?: object;
+  attributes?: Record<string, any>;
 
   @ApiProperty({
-    description: 'The image URL of the product',
-    example: 'https://example.com/image.jpg',
+    required: false,
+    description: "Serverda avtomatik to'ldiriladi",
   })
-  @IsUrl()
+  @IsString()
   @IsOptional()
   imageUrl?: string;
 
-  @ApiProperty({
-    description: 'Mahsulot sotuvda mavjudligi',
-    example: true,
-  })
+  @ApiProperty({ example: true, required: false })
+  @Transform(({ value }) => value === 'true' || value === true)
   @IsBoolean()
   @IsOptional()
   inStock?: boolean;
