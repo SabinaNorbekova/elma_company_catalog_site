@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const API_URL = "http://localhost:3000";
+const API_URL = "https://elma-company-catalog-site.onrender.com";
 
 export const apiClient = axios.create({ baseURL: API_URL });
 
