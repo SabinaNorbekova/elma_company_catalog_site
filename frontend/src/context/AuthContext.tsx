@@ -23,7 +23,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const login = async (email: string, password: string) => {
-    // Kichik kechikish - haqiqiy so'rovga o'xshab turishi uchun (ixtiyoriy)
     await new Promise((resolve) => setTimeout(resolve, 300));
 
     if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
