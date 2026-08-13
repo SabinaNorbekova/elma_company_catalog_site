@@ -53,6 +53,7 @@ export class CategoryService {
 
         return {
             success: true,
+            message: 'category updated successfully',
             data:updatedCategory
         }
     }
